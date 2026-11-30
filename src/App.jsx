@@ -2496,6 +2496,18 @@ function EntryDetailScreen({ entry, kid, allKids, onBack, onEdit, onToggleFavori
     setActiveSlide(0);
     onReorderMedia(entry.id, [photo, ...media.filter(m => m !== photo)]);
   }
+
+  // kidId null means "shared" (every kid this entry is tagged with) --
+  // picking a specific kid here scopes just this one photo to them instead,
+  // same field sameAgeSides/the birthday reel already read. Reuses
+  // onReorderMedia purely for its existing delete-then-reinsert persistence
+  // (handleReorderMedia already writes kid_id alongside url/type/crop_y) --
+  // the order itself is untouched.
+  function handleSetMediaKid(photo, kidId) {
+    if (!photo || !onReorderMedia) return;
+    onReorderMedia(entry.id, media.map(m => m === photo ? { ...m, kidId } : m));
+    setShowMediaKidPicker(false);
+  }
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [people, setPeople] = useState(entry.people || []);
@@ -2507,6 +2519,15 @@ function EntryDetailScreen({ entry, kid, allKids, onBack, onEdit, onToggleFavori
   const [showLinkPicker, setShowLinkPicker] = useState(false);
   const [showSameAgePicker, setShowSameAgePicker] = useState(false);
   const [sameAgePickerSelection, setSameAgePickerSelection] = useState([]);
+  // An untagged (kidId null) photo on a multi-kid entry reads as "shared by
+  // every kid on this entry" everywhere else that convention is used
+  // (sameAgeSides, the birthday reel) -- fine for a real joint photo, wrong
+  // when the entry just happens to tag more than one kid but this specific
+  // photo is really only of one of them. Only offered outside the dedicated
+  // same-age UI (sides below already has its own per-kid photo grid with
+  // its own remove-match control) -- this is for the general "wrote about
+  // both kids, only one photo" case that has no other way to fix it.
+  const [showMediaKidPicker, setShowMediaKidPicker] = useState(false);
   const [showShareLinkSheet, setShowShareLinkSheet] = useState(false);
   const [shareToken, setShareToken] = useState(entry.shareToken ?? null);
   const [shareLinkBusy, setShareLinkBusy] = useState(false);
@@ -2718,6 +2739,20 @@ function EntryDetailScreen({ entry, kid, allKids, onBack, onEdit, onToggleFavori
                       Set as cover
                     </button>
                   )
+                )}
+                {entry.kids.length > 1 && !sides && isOwn && onReorderMedia && (
+                  <button
+                    onClick={e => { e.stopPropagation(); setShowMediaKidPicker(true); }}
+                    style={{ position: 'absolute', top: 12, left: 12, display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(0,0,0,0.45)', border: 'none', color: '#fff', fontSize: 9.5, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', padding: '4px 8px 4px 6px', borderRadius: 999, cursor: 'pointer', zIndex: 5 }}
+                  >
+                    <Icon name="ti-users" style={{ fontSize: 10 }} />
+                    {(() => {
+                      const taggedKidId = media[activeSlide]?.kidId;
+                      if (!taggedKidId) return 'Both';
+                      const k = allKids?.find(ak => ak.id === taggedKidId);
+                      return k ? k.name.split(' ')[0] : 'Both';
+                    })()}
+                  </button>
                 )}
                 {media[activeSlide]?.type !== 'video' && (
                   <button
@@ -3118,6 +3153,46 @@ function EntryDetailScreen({ entry, kid, allKids, onBack, onEdit, onToggleFavori
             >
               {sameAgePickerSelection.length > 1 ? `Continue with ${sameAgePickerSelection.length}` : 'Continue'}
             </button>
+          </div>
+        </div>
+      )}
+      {showMediaKidPicker && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(44,56,40,0.35)', display: 'flex', alignItems: 'flex-end', zIndex: 11 }} onClick={() => setShowMediaKidPicker(false)}>
+          <div style={{ background: 'var(--bg-card)', borderRadius: '24px 24px 0 0', width: '100%', padding: '20px 24px 32px' }} onClick={e => e.stopPropagation()}>
+            <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--border)', margin: '0 auto 20px' }} />
+            <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', margin: '0 0 4px', textAlign: 'center' }}>Whose photo is this?</p>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 14px', textAlign: 'center' }}>This letter's tagged to more than one kid — pick who this specific photo is actually of.</p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginBottom: 4 }}>
+              {(() => {
+                const taggedKidId = media[activeSlide]?.kidId ?? null;
+                const entryKids = entry.kids.map(id => allKids?.find(ak => ak.id === id)).filter(Boolean);
+                return (
+                  <>
+                    {entryKids.map(k => {
+                      const selected = taggedKidId === k.id;
+                      return (
+                        <button
+                          key={k.id}
+                          onClick={() => handleSetMediaKid(media[activeSlide], k.id)}
+                          style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px 8px 8px', borderRadius: 40, border: `1px solid ${selected ? 'var(--accent)' : 'var(--border)'}`, background: selected ? 'var(--bg-elevated)' : 'transparent', cursor: 'pointer' }}
+                        >
+                          <KidThumb kid={k} size={28} />
+                          <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{k.name.split(' ')[0]}</span>
+                          {selected && <Icon name="ti-check" style={{ fontSize: 14, color: 'var(--accent)' }} />}
+                        </button>
+                      );
+                    })}
+                    <button
+                      onClick={() => handleSetMediaKid(media[activeSlide], null)}
+                      style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px', borderRadius: 40, border: `1px solid ${taggedKidId === null ? 'var(--accent)' : 'var(--border)'}`, background: taggedKidId === null ? 'var(--bg-elevated)' : 'transparent', cursor: 'pointer' }}
+                    >
+                      <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>Both</span>
+                      {taggedKidId === null && <Icon name="ti-check" style={{ fontSize: 14, color: 'var(--accent)' }} />}
+                    </button>
+                  </>
+                );
+              })()}
+            </div>
           </div>
         </div>
       )}
