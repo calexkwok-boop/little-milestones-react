@@ -45,6 +45,12 @@ function BirthdaySlideshowScreen({ kid, age, entries, onClose, isFriend = false,
       const out = [];
       for (const e of pool) {
         for (const m of e.media) {
+          // A same-age entry tags each kid's own photo with m.kidId (see
+          // sameAgeSides in constants.js) -- an untagged item (kidId null)
+          // is shared across every kid on the entry, but a tagged one
+          // belongs to that kid alone and shouldn't bleed into a sibling's
+          // reel just because they share the entry.
+          if (m.kidId && m.kidId !== kid.id) continue;
           if (seen.has(m.url)) continue;
           seen.add(m.url);
           out.push({ url: m.url, type: m.type, date: e.date, cropY: m.cropY ?? (m === e.media[0] ? e.cropY : null) ?? 50 });
@@ -73,7 +79,7 @@ function BirthdaySlideshowScreen({ kid, age, entries, onClose, isFriend = false,
     oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
     const yearEntries = entries.filter(e => e.kids.includes(kid.id) && new Date(e.date + 'T12:00:00') >= oneYearAgo);
     return {
-      photos: yearEntries.reduce((n, e) => n + (e.media?.filter(m => m.type !== 'video').length || 0), 0),
+      photos: yearEntries.reduce((n, e) => n + (e.media?.filter(m => m.type !== 'video' && (!m.kidId || m.kidId === kid.id)).length || 0), 0),
       letters: yearEntries.filter(e => e.text?.trim()).length,
       milestones: yearEntries.filter(e => e.milestone).length,
     };
