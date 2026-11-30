@@ -2740,7 +2740,12 @@ function EntryDetailScreen({ entry, kid, allKids, onBack, onEdit, onToggleFavori
                     </button>
                   )
                 )}
-                {entry.kids.length > 1 && !sides && isOwn && onReorderMedia && (
+                {/* Not gated on isOwn, unlike Set as cover above -- entry_media's
+                    RLS already lets any family member (not just the entry's
+                    author) insert/update/delete it, same as crop edits
+                    (onUpdateCrop, no isOwn check either). Whose-photo-is-this
+                    is exactly that kind of correction, not new content. */}
+                {entry.kids.length > 1 && !sides && onReorderMedia && (
                   <button
                     onClick={e => { e.stopPropagation(); setShowMediaKidPicker(true); }}
                     style={{ position: 'absolute', top: 12, left: 12, display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(0,0,0,0.45)', border: 'none', color: '#fff', fontSize: 9.5, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', padding: '4px 8px 4px 6px', borderRadius: 999, cursor: 'pointer', zIndex: 5 }}
