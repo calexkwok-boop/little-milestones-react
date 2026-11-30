@@ -516,7 +516,11 @@ function BirthdaySlideshowScreen({ kid, age, entries, onClose, isFriend = false,
       {showStats && (
         <div style={{ position: 'absolute', inset: 0, background: 'rgba(38,58,44,0.97)', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 36px' }}>
           {onGenerateReelShare && (
-            <button onClick={() => setShowShareSheet(true)} style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff', fontSize: 13, zIndex: 3 }}>
+            // left, not right -- the close button up top sits in a sibling
+            // element with its own higher z-index (10 vs this card's 2), so
+            // a right:16 placement here would paint underneath it at the
+            // exact same spot instead of actually being visible/clickable.
+            <button onClick={() => setShowShareSheet(true)} style={{ position: 'absolute', top: 16, left: 16, background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff', fontSize: 13, zIndex: 3 }}>
               <Icon name="ti-share-2" />
             </button>
           )}
