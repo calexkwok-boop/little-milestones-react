@@ -45,7 +45,7 @@ function AvatarImg({ src, alt, fallback }) {
   return <img src={src} alt={alt} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={() => setBroken(true)} loading="lazy" />;
 }
 
-function ProfileScreen({ kids, entries, onBack, onAvatarUpload, onSignOut, familyMembers, myDisplayName, familyName, onUpdateFamilyName, onInvite, onUpdateDisplayName, onUpdateRealName, onAddKid, onFamilyAvatarUpload, avatarUploading, currentUserId, onRenameKid, onUpdateKidSex, onUpdateKidWishlist, onArchiveKid, onRestoreKid, onEraseKid, onOpenGrowth, patinaJarEntries = [], onOpenPatinaJar, onCreateBook, onDeleteAccount, hasPartner, darkMode, onToggleDarkMode, onSetDarkMode, onShowPrivacy, onShowTerms, onViewKidMoments, onViewKidMilestones }) {
+function ProfileScreen({ kids, entries, onBack, onAvatarUpload, onSignOut, familyMembers, myDisplayName, familyName, onUpdateFamilyName, onInvite, onUpdateDisplayName, onUpdateRealName, onAddKid, onFamilyAvatarUpload, avatarUploading, currentUserId, onRenameKid, onUpdateKidSex, onUpdateKidWishlist, onArchiveKid, onRestoreKid, onEraseKid, onOpenGrowth, patinaJarEntries = [], onOpenPatinaJar, onCreateBook, onDeleteAccount, hasPartner, darkMode, onToggleDarkMode, onSetDarkMode, onShowPrivacy, onShowTerms, onViewKidMoments, onViewKidMilestones, onWatchBirthdayReel }) {
   const fileInputRef = useRef(null);
   const familyAvatarInputRef = useRef(null);
   const patinaJarBtnRef = useRef(null);
@@ -236,6 +236,24 @@ function ProfileScreen({ kids, entries, onBack, onAvatarUpload, onSignOut, famil
                     placement="bottom"
                     text="New feature: ask a quick question every month and see how their answers change throughout the years."
                   />
+                )}
+                {/* The slideshow itself has no storage of its own -- it's
+                    rebuilt live from the kid's current entries every time
+                    it opens (same reel either way), same as the custom-
+                    range saved reels. The only thing that previously made
+                    it feel "gone after the day" was that the one entry
+                    point into it (Home's day-of banner) only rendered on
+                    the actual birthday. This is a second, date-independent
+                    entry point into that same screen. */}
+                {onWatchBirthdayReel && (
+                  <button
+                    className="btn btn-outline"
+                    style={{ width: '100%', fontSize: 13, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center', marginTop: 8 }}
+                    onClick={() => onWatchBirthdayReel(k)}
+                  >
+                    <Icon name="ti-cake" style={{ fontSize: 14 }} />
+                    Rewatch birthday reel
+                  </button>
                 )}
               </div>
             );

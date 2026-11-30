@@ -7533,6 +7533,7 @@ export default function App() {
           onOpenPatinaJar={kidId => { setPatinaJarKidId(kidId); setPatinaJarBackScreen('profile'); setScreen('patina-jar'); }}
           onViewKidMoments={kidId => { setKidFilter(kidId); setJournalMilestonesOnly(false); setJournalBackScreen('profile'); setScreen('journal'); }}
           onViewKidMilestones={kidId => { setKidFilter(kidId); setJournalMilestonesOnly(true); setJournalBackScreen('profile'); setScreen('journal'); }}
+          onWatchBirthdayReel={kid => setBirthdaySlideshow(kid)}
           onCreateBook={() => setScreen('book-builder')}
           onDeleteAccount={localMode ? undefined : handleDeleteAccount}
           hasPartner={familyMembers.filter(m => m.user_id !== session?.user?.id).length > 0}
