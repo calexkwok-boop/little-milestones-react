@@ -2748,7 +2748,15 @@ function EntryDetailScreen({ entry, kid, allKids, onBack, onEdit, onToggleFavori
                 {entry.kids.length > 1 && !sides && onReorderMedia && (
                   <button
                     onClick={e => { e.stopPropagation(); setShowMediaKidPicker(true); }}
-                    style={{ position: 'absolute', top: 12, left: 12, display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(0,0,0,0.45)', border: 'none', color: '#fff', fontSize: 9.5, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', padding: '4px 8px 4px 6px', borderRadius: 999, cursor: 'pointer', zIndex: 5 }}
+                    // Left collided with the back arrow -- that sits in its
+                    // own wrapper at the same top:14/left:14 spot with a
+                    // higher z-index (10 vs this card's own stacking
+                    // context), so it always painted over this button
+                    // instead of the two actually being side by side. Right
+                    // is clear except when Set as cover/Cover is also
+                    // showing there (media.length > 1) -- pushed below it
+                    // then so the two stack instead of overlapping.
+                    style={{ position: 'absolute', top: media.length > 1 ? 44 : 12, right: 12, display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(0,0,0,0.45)', border: 'none', color: '#fff', fontSize: 9.5, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', padding: '4px 8px 4px 6px', borderRadius: 999, cursor: 'pointer', zIndex: 5 }}
                   >
                     <Icon name="ti-users" style={{ fontSize: 10 }} />
                     {(() => {
