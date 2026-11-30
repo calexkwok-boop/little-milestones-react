@@ -1599,7 +1599,7 @@ function HomeScreen({ onOpenEntry, onOpenLetters, onSearch, kidFilter, setKidFil
   }
 
   return (
-    <div className="screen" style={{ position: 'relative' }}>
+    <div className="screen home-screen" style={{ position: 'relative' }}>
       <div className="scroll-area" ref={scrollRef} style={{ overscrollBehaviorY: 'contain' }} {...ptr.handlers}>
         {ptr.indicator}
         <div style={{ padding: '28px 20px', display: 'flex', flexDirection: 'column', gap: 24 }}>
