@@ -503,11 +503,18 @@ function BirthdaySlideshowScreen({ kid, age, entries, onClose, isFriend = false,
       )}
 
 
-      {/* Top bar — branding + actions */}
-      <div style={{ position: 'relative', zIndex: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 16px 0' }}>
+      {/* Top bar — branding + actions. This wrapper is still a full-width
+          block box even though display:flex only lays out its own children
+          -- at z-index:10 it was silently swallowing every tap across that
+          whole top strip (including the empty "branding" side), not just
+          where the close button visually sits, which is what actually hid
+          the share button underneath after moving it. pointer-events:none
+          here, re-enabled just on the close button, lets clicks fall
+          through the empty parts of this bar to whatever's beneath it. */}
+      <div style={{ position: 'relative', zIndex: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 16px 0', pointerEvents: 'none' }}>
         {/* Patina branding */}
         <div />
-        <button onClick={onClose} style={{ background: 'rgba(0,0,0,0.4)', border: 'none', borderRadius: '50%', width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff', fontSize: 14 }}>
+        <button onClick={onClose} style={{ pointerEvents: 'auto', background: 'rgba(0,0,0,0.4)', border: 'none', borderRadius: '50%', width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff', fontSize: 14 }}>
           <Icon name="ti-x" />
         </button>
       </div>
