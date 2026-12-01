@@ -1003,7 +1003,7 @@ function HomeKidFilter({ kids, selected, onSelect, unseenKidIds, unseenKidEntry,
             if (unseenEntry && onOpenLetters) onOpenLetters(unseenEntry.authorId);
             else onSelect(kid.id);
           }}
-          style={{ position: 'relative', width: 48, height: 48, borderRadius: '50%', border: selected === kid.id ? '2.5px solid var(--accent)' : '2px solid transparent', padding: 0, cursor: 'pointer', flexShrink: 0, opacity: selected !== null && selected !== kid.id ? 0.4 : 1, transition: 'opacity 0.15s, border-color 0.15s' }}
+          style={{ position: 'relative', width: 48, height: 48, borderRadius: '50%', border: selected === kid.id ? '2.5px solid var(--home-all-border, var(--accent))' : '2px solid transparent', padding: 0, cursor: 'pointer', flexShrink: 0, opacity: selected !== null && selected !== kid.id ? 0.4 : 1, transition: 'opacity 0.15s, border-color 0.15s' }}
         >
           <div style={{ width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden' }}>
             <KidThumb kid={kid} size={48} />
@@ -1016,7 +1016,7 @@ function HomeKidFilter({ kids, selected, onSelect, unseenKidIds, unseenKidEntry,
       {kids.length >= 2 && (
         <button
           onClick={() => onSelect('both')}
-          style={{ width: 48, height: 48, borderRadius: '50%', border: selected === 'both' ? '2.5px solid var(--accent)' : '2px solid var(--border)', background: selected === 'both' ? 'var(--accent)' : 'var(--bg-input)', color: selected === 'both' ? '#fff' : 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+          style={{ width: 48, height: 48, borderRadius: '50%', border: selected === 'both' ? '2.5px solid var(--home-all-border, var(--accent))' : '2px solid var(--border)', background: selected === 'both' ? 'var(--home-all-bg, var(--accent))' : 'var(--bg-input)', color: selected === 'both' ? '#fff' : 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
         >
           <Icon name="ti-users" style={{ fontSize: 16 }} />
         </button>
