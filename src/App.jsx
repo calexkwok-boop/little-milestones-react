@@ -993,7 +993,7 @@ function HomeKidFilter({ kids, selected, onSelect, unseenKidIds, unseenKidEntry,
     <div className="scrollx" style={{ gap: 12, justifyContent: kids.length <= 4 ? 'center' : 'flex-start' }}>
       <button
         onClick={() => onSelect(null)}
-        style={{ width: 48, height: 48, borderRadius: '50%', border: selected === null ? '2.5px solid var(--accent)' : '2px solid var(--border)', background: selected === null ? 'var(--accent)' : 'var(--bg-input)', color: selected === null ? '#fff' : 'var(--text-muted)', fontSize: 11, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, sans-serif', flexShrink: 0 }}
+        style={{ width: 48, height: 48, borderRadius: '50%', border: selected === null ? '2.5px solid var(--home-all-border, var(--accent))' : '2px solid var(--border)', background: selected === null ? 'var(--home-all-bg, var(--accent))' : 'var(--bg-input)', color: selected === null ? '#fff' : 'var(--text-muted)', fontSize: 11, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, sans-serif', flexShrink: 0 }}
       >All</button>
       {kids.map(kid => (
         <button
@@ -1070,6 +1070,16 @@ function turningAge(birthdate) {
   const [ty, tm, td] = TODAY.split('-').map(Number);
   const birthdayPassedThisYear = new Date(ty, bm - 1, bd) < new Date(ty, tm - 1, td);
   return birthdayPassedThisYear ? ty + 1 - by : ty - by;
+}
+
+// Age as of the kid's most recently celebrated birthday (today counts), for
+// the reel -- unlike turningAge, which rolls forward to the NEXT birthday
+// once this year's has passed (needed for the "in one week" countdown).
+function lastBirthdayAge(birthdate) {
+  const [by, bm, bd] = birthdate.split('-').map(Number);
+  const [ty, tm, td] = TODAY.split('-').map(Number);
+  const birthdayPassedThisYear = new Date(ty, bm - 1, bd) <= new Date(ty, tm - 1, td);
+  return birthdayPassedThisYear ? ty - by : ty - 1 - by;
 }
 
 function slotString() {
@@ -7690,7 +7700,7 @@ export default function App() {
         <Suspense fallback={<div className="screen" />}>
           <LazyBirthdaySlideshowScreen
             kid={birthdaySlideshow}
-            age={turningAge(birthdaySlideshow.birthdate)}
+            age={lastBirthdayAge(birthdaySlideshow.birthdate)}
             entries={entries}
             kids={kids}
             familyMembers={familyMembers}
@@ -7705,7 +7715,7 @@ export default function App() {
         <Suspense fallback={<div className="screen" />}>
           <LazyBirthdaySlideshowScreen
             kid={birthdaySlideshowFriend.kid}
-            age={turningAge(birthdaySlideshowFriend.kid.birthdate)}
+            age={lastBirthdayAge(birthdaySlideshowFriend.kid.birthdate)}
             entries={birthdaySlideshowFriend.entries}
             onClose={() => setBirthdaySlideshowFriend(null)}
             isFriend

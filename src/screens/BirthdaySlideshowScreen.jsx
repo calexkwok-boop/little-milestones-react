@@ -34,6 +34,17 @@ function AmazonIcon({ size = 13, aColor = 'currentColor', arrowColor = '#FF9900'
 }
 
 function BirthdaySlideshowScreen({ kid, age, entries, onClose, isFriend = false, viewerEntries = [], viewerKids = [], onGenerateReelShare, onRevokeReelShare, onStatClick, kids = [], familyMembers = [] }) {
+  // The kid's most recently celebrated birthday -- rewatching days/weeks later
+  // should still show that date, not today's, and "today" in the intro copy
+  // below would be wrong once it's no longer the actual birthday.
+  const birthdayDateLabel = useMemo(() => {
+    const [, bm, bd] = kid.birthdate.split('-').map(Number);
+    const now = new Date();
+    let year = now.getFullYear();
+    if (new Date(year, bm - 1, bd) > now) year -= 1;
+    return new Date(year, bm - 1, bd).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  }, [kid.birthdate]);
+
   const slides = useMemo(() => {
     const oneYearAgo = new Date();
     oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
@@ -638,13 +649,13 @@ function BirthdaySlideshowScreen({ kid, age, entries, onClose, isFriend = false,
       {showIntro && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 9, background: 'rgba(38,58,44,0.97)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', animation: introFading ? 'introOut 0.7s ease forwards' : 'introIn 0.8s ease forwards' }}>
           <p style={{ fontFamily: "'Source Serif 4', serif", fontStyle: 'italic', fontSize: 13, color: 'rgba(200,153,62,0.75)', margin: '0 0 16px', letterSpacing: 0.5 }}>
-            {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+            {birthdayDateLabel}
           </p>
           <p style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic', fontSize: 56, fontWeight: 700, margin: 0, lineHeight: 1.25, textAlign: 'center', padding: '0 24px', background: 'linear-gradient(90deg, #fff 20%, rgba(200,153,62,0.95) 50%, #fff 80%)', backgroundSize: '200% auto', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', animation: 'shimmer 2.8s linear infinite' }}>
             {kid.name}
           </p>
           <p style={{ fontFamily: "'Urbanist', sans-serif", fontSize: 15, fontWeight: 500, color: 'rgba(255,255,255,0.45)', margin: '18px 0 0', letterSpacing: 2, textTransform: 'uppercase' }}>
-            turns {age} today
+            turned {age}
           </p>
         </div>
       )}

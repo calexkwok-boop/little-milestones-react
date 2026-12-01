@@ -123,6 +123,10 @@
      border/accent/coral already were) -- this and text-3/text-muted above
      were the only three that had drifted apart between the two apps. */
   --nav-frame-bg: rgba(23,24,26,0.9);
+  /* Matches Patina Calendar's own dark-mode swap of its single primary
+     action (nav + button, Home's "All" filter) from green to gold. */
+  --home-all-bg: linear-gradient(180deg, #D4A84B 0%, #B8872E 100%);
+  --home-all-border: #B8872E;
 }
 .app-root[data-theme="dark"] .icon-btn {
   background: var(--bg-elevated);
@@ -614,6 +618,10 @@ input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin
   border: 3px solid var(--bg-nav); box-shadow: 0 2px 6px rgba(44,56,40,0.35);
 }
 .nv-add svg { font-size: 24px; color: #ffffff; }
+/* Matches Patina Calendar's own dark-mode swap of its nav add button to gold. */
+.app-root[data-theme="dark"] .nv-add {
+  background: var(--home-all-bg);
+}
 
 /* ── Confetti ────────────────────────────────────────────────────── */
 .celebrate-overlay {
