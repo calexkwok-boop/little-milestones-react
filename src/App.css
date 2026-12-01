@@ -137,13 +137,15 @@
   color: #fff;
 }
 /* Ported from Patina Calendar's .boards-home-screen, for visual consistency
-   between the two apps' home screens — a soft green glow instead of the
-   flat var(--bg) every other screen uses. Light mode layers the glow as a
-   translucent radial over var(--bg); dark mode there (kept as-is here)
-   just swaps in a solid green-to-near-black gradient instead of compositing
-   over the neutral dark bg the rest of this app's dark mode uses. */
+   between the two apps' home screens — a soft goldish-green glow instead of
+   the flat var(--bg) every other screen uses (Patina Calendar's own light-mode
+   value moved from a plain green to this goldish green; synced here to match).
+   Light mode layers the glow as a translucent radial over var(--bg); dark mode
+   there (kept as-is here) just swaps in a solid green-to-near-black gradient
+   instead of compositing over the neutral dark bg the rest of this app's dark
+   mode uses. */
 .home-screen {
-  background: radial-gradient(circle at 50% 28%, rgba(130,180,125,0.35), rgba(130,180,125,0) 78%), var(--bg);
+  background: radial-gradient(circle at 50% 28%, rgba(175,176,95,0.3), rgba(175,176,95,0) 78%), var(--bg);
 }
 .app-root[data-theme="dark"] .home-screen {
   background: radial-gradient(circle at 50% 28%, #24352A, #0D140F 78%);
